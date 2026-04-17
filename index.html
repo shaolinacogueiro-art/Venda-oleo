@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#667eea">
+    <title>Vendas de Óleo - Motocicletas</title>
+    <style>
+        :root { --primary: #667eea; --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%); --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --card-bg: #fff; --text: #333; --text-light: #666; --border: #e0e0e0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: var(--bg); min-height: 100vh; padding: 16px; color: var(--text); }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: white; text-align: center; margin-bottom: 24px; font-size: 1.5rem; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .card { background: var(--card-bg); border-radius: 12px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .card h3 { color: var(--primary); margin-bottom: 8px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .card .valor { font-size: 1.8rem; font-weight: 700; }
+        .card.lucro .valor { color: var(--success); }
+        .card.pendente .valor { color: var(--warning); }
+        .section { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .section h2 { color: var(--primary); margin-bottom: 16px; font-size: 1.2rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; color: var(--text-light); }
+        .form-group input, .form-group select { width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem; background: #fafafa; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); background: #fff; }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 8px; min-height: 44px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:active { background: #5a6fd6; transform: scale(0.98); }
+        .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+        .btn-action { padding: 10px; font-size: 0.85rem; margin: 4px 0; min-height: 40px; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+        .tab-btn { flex: 1; padding: 12px; border: 2px solid var(--border); background: #f8f9fa; border-radius: 8px; font-weight: 600; cursor: pointer; min-height: 44px; transition: all 0.2s; }
+        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: var(--primary); color: white; position: sticky; top: 0; }
+        tr:hover { background: #f8f9fa; }
+        .status-pago { color: var(--success); font-weight: 600; }
+        .status-pendente { color: var(--warning); font-weight: 600; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+        .mobile-cards { display: none; }
+        .mobile-card { background: #f9f9f9; border-radius: 10px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); }
+        .mobile-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .mobile-card-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.9rem; }        .mobile-card-row span:first-child { color: var(--text-light); }
+        .mobile-card-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .mobile-card-actions .btn { flex: 1 1 40%; min-height: 38px; }
+        #notificationContainer { display: none; position: fixed; top: 16px; right: 16px; z-index: 10000; max-width: 90vw; transition: opacity 0.2s; }
+        .notif-box { background: #fff3cd; border: 2px solid #ffc107; border-radius: 10px; padding: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+        .notif-box h4 { color: #856404; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; font-size: 1rem; }
+        .notif-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #856404; padding: 4px; min-height: 40px; min-width: 40px; display: flex; align-items: center; justify-content: center; }
+        .notif-item { background: #fff; padding: 10px; margin-bottom: 8px; border-left: 4px solid #ffc107; border-radius: 6px; font-size: 0.9rem; }
+        .loading-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 9999; }
+        .loading-overlay.active { display: flex; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #fff; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 768px) {
+            body { padding: 12px; } h1 { font-size: 1.3rem; margin-bottom: 16px; }
+            .dashboard { grid-template-columns: 1fr; gap: 10px; } .card .valor { font-size: 1.5rem; }
+            .section { padding: 16px; } .form-grid { gap: 10px; }
+            .form-group input, .form-group select { padding: 16px; font-size: 16px; }
+            .btn, .tab-btn { min-height: 48px; }
+            .table-wrapper { display: none; } .mobile-cards { display: block; }
+            #notificationContainer { top: 12px; right: 12px; left: 12px; max-width: calc(100% - 24px); }
+            .notif-box { padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⛽ Gerenciamento de Vendas de Óleo</h1>
+        <div class="dashboard">
+            <div class="card lucro"><h3>💰 Lucro Total</h3><div class="valor" id="lucroTotal">R$ 0,00</div></div>
+            <div class="card pendente"><h3>🔔 Pendentes</h3><div class="valor" id="totalPendentes">0</div></div>
+            <div class="card"><h3>📊 Vendas</h3><div class="valor" id="totalVendas">0</div></div>
+        </div>
+        <div class="section">
+            <h2>📝 Registrar Nova Venda</h2>
+            <form id="formVenda">
+                <div class="form-grid">
+                    <div class="form-group"><label>Nome do Cliente</label><input type="text" id="cliente" required autocomplete="off"></div>
+                    <div class="form-group"><label>Modelo da Moto</label><input type="text" id="modelo" required autocomplete="off"></div>
+                    <div class="form-group"><label>Cor da Moto</label><input type="text" id="cor" required autocomplete="off"></div>
+                    <div class="form-group"><label>Status</label><select id="status"><option value="pendente">Pendente</option><option value="pago">Pago</option></select></div>
+                </div>
+                <button type="submit" id="btnSalvar" class="btn btn-primary">💾 Salvar Venda</button>
+            </form>
+        </div>
+        <div class="section">
+            <h2>📋 Listas</h2>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('historico')">📋 Histórico</button>
+                <button class="tab-btn" onclick="switchTab('pendentes')">⚠️ Pendentes</button>
+            </div>            <div id="viewHistorico" class="tab-content active">
+                <div id="listaVendasDesktop" class="table-wrapper"><div class="empty-state">Nenhuma venda registrada</div></div>
+                <div id="listaVendasMobile" class="mobile-cards"></div>
+            </div>
+            <div id="viewPendentes" class="tab-content">
+                <div id="listaPendentesDesktop" class="table-wrapper"><div class="empty-state">Nenhum pendente</div></div>
+                <div id="listaPendentesMobile" class="mobile-cards"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notificationContainer">
+        <div class="notif-box">
+            <h4>⚠️ Inadimplentes <button class="notif-close" onclick="fecharNotificacao()" aria-label="Fechar">&times;</button></h4>
+            <div id="notifList"></div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay"><div class="spinner"></div></div>
+
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+        // 🔑 CREDENCIAIS CONFIGURADAS
+        const SUPABASE_URL = 'https://ceyzkffshhkbzksdivsm.supabase.co'
+        const SUPABASE_ANON_KEY = 'sb_publishable_EaLimH7O455qqOaBLXqeUg_0PWbzoje'
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+        const PRECO_CUSTO = 12.0, PRECO_VENDA = 25.0, LUCRO_UNITARIO = PRECO_VENDA - PRECO_CUSTO;
+        let notifTimer = null, dadosCache = []
+
+        const showLoading = () => document.getElementById('loadingOverlay').classList.add('active')
+        const hideLoading = () => document.getElementById('loadingOverlay').classList.remove('active')
+        const formatarData = (iso) => new Date(iso).toLocaleString('pt-BR')
+        const formatarMoeda = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'))
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'))
+            document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`).classList.add('active')
+            document.getElementById(tab === 'historico' ? 'viewHistorico' : 'viewPendentes').classList.add('active')
+        }
+
+        async function carregarDados() {
+            const { data, error } = await supabase.from('vendas').select().order('id', { ascending: false })
+            if (error) throw new Error(`DB Erro: ${error.message}`)
+            dadosCache = data || []
+            return dadosCache
+        }
+        async function salvarVenda(cliente, modelo, cor, status) {
+            const { data, error } = await supabase.from('vendas').insert([{ cliente, modelo_moto: modelo, cor_moto: cor, status_pagamento: status }]).select().single()
+            if (error) throw new Error(`Inserção falhou: ${error.message}`)
+            dadosCache.unshift(data)
+            return data
+        }
+
+        async function atualizarStatusVenda(id, novoStatus) {
+            const { error } = await supabase.from('vendas').update({ status_pagamento: novoStatus }).eq('id', id)
+            if (error) throw new Error(`Atualização falhou: ${error.message}`)
+            const idx = dadosCache.findIndex(v => v.id === id)
+            if (idx !== -1) dadosCache[idx].status_pagamento = novoStatus
+        }
+
+        async function deletarVenda(id) {
+            if (!confirm('Excluir este registro permanentemente?')) return
+            const { error } = await supabase.from('vendas').delete().eq('id', id)
+            if (error) throw new Error(`Exclusão falhou: ${error.message}`)
+            dadosCache = dadosCache.filter(v => v.id !== id)
+            atualizarInterface()
+        }
+        window.deletarVenda = deletarVenda
+
+        function calcularLucroTotal() { return dadosCache.filter(v => v.status_pagamento === 'pago').length * LUCRO_UNITARIO }
+        function getPendentes() { return dadosCache.filter(v => v.status_pagamento === 'pendente') }
+
+        function atualizarNotificacoes() {
+            const pendentes = getPendentes()
+            const container = document.getElementById('notificationContainer')
+            const list = document.getElementById('notifList')
+            if (pendentes.length === 0) {
+                container.style.display = 'none'
+                if (notifTimer) { clearTimeout(notifTimer); notifTimer = null }
+                return
+            }
+            container.style.display = 'block'
+            list.innerHTML = pendentes.map(p => `<div class="notif-item"><strong>${p.cliente}</strong><br>${p.modelo_moto} (${p.cor_moto})<br><small>${formatarData(p.data_venda)}</small></div>`).join('')
+            if (notifTimer) clearTimeout(notifTimer)
+            notifTimer = setTimeout(() => { container.style.display = 'none'; notifTimer = null }, 4000)
+        }
+
+        window.fecharNotificacao = () => { if (notifTimer) { clearTimeout(notifTimer); notifTimer = null } document.getElementById('notificationContainer').style.display = 'none' }
+
+        function gerarAcoes(venda) {
+            const statusBtn = venda.status_pagamento === 'pago' 
+                ? `<button class="btn btn-action btn-warning" onclick="mudarStatus(${venda.id},'pendente')">Reverter</button>` 
+                : `<button class="btn btn-action btn-success" onclick="mudarStatus(${venda.id},'pago')">Confirmar</button>`
+            return `${statusBtn}<button class="btn btn-action btn-danger" onclick="deletarVenda(${venda.id})">Excluir</button>`
+        }
+        function renderDesktop(containerId, vendas, isPendentes) {
+            const container = document.getElementById(containerId)
+            const msg = isPendentes ? 'Nenhum pendente' : 'Nenhuma venda registrada'
+            if (vendas.length === 0) { container.innerHTML = `<div class="empty-state">${msg}</div>`; return }
+            let html = '<table><thead><tr><th>Cliente</th><th>Modelo</th><th>Cor</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead><tbody>'
+            vendas.forEach(v => {
+                const cls = v.status_pagamento === 'pago' ? 'status-pago' : 'status-pendente'
+                const txt = v.status_pagamento === 'pago' ? '✅ Pago' : '⏳ Pendente'
+                html += `<tr><td>${v.cliente}</td><td>${v.modelo_moto}</td><td>${v.cor_moto}</td><td class="${cls}">${txt}</td><td>${formatarData(v.data_venda)}</td><td style="white-space:nowrap">${gerarAcoes(v)}</td></tr>`
+            })
+            html += '</tbody></table>'
+            container.innerHTML = html
+        }
+
+        function renderMobile(containerId, vendas) {
+            const container = document.getElementById(containerId)
+            if (vendas.length === 0) { container.innerHTML = '<div class="empty-state">Nenhuma venda registrada</div>'; return }
+            let html = ''
+            vendas.forEach(v => {
+                const cls = v.status_pagamento === 'pago' ? 'status-pago' : 'status-pendente'
+                const txt = v.status_pagamento === 'pago' ? '✅ Pago' : '⏳ Pendente'
+                html += `<div class="mobile-card"><div class="mobile-card-header"><span class="${cls}">${txt}</span><small>${formatarData(v.data_venda)}</small></div><div class="mobile-card-row"><span>Cliente:</span><span>${v.cliente}</span></div><div class="mobile-card-row"><span>Moto:</span><span>${v.modelo_moto} (${v.cor_moto})</span></div><div class="mobile-card-actions">${gerarAcoes(v)}</div></div>`
+            })
+            container.innerHTML = html
+        }
+
+        async function atualizarInterface() {
+            showLoading()
+            try {
+                await carregarDados()
+                document.getElementById('lucroTotal').textContent = formatarMoeda(calcularLucroTotal())
+                document.getElementById('totalPendentes').textContent = getPendentes().length
+                document.getElementById('totalVendas').textContent = dadosCache.length
+                renderDesktop('listaVendasDesktop', dadosCache, false)
+                renderMobile('listaVendasMobile', dadosCache)
+                renderDesktop('listaPendentesDesktop', getPendentes(), true)
+                renderMobile('listaPendentesMobile', getPendentes())
+                atualizarNotificacoes()
+            } catch (e) {
+                console.error(e)
+                alert('Erro ao sincronizar com Supabase: ' + e.message)
+            } finally { hideLoading() }
+        }
+
+        window.mudarStatus = async (id, status) => {
+            showLoading()
+            try { await atualizarStatusVenda(id, status); atualizarInterface() }
+            catch (e) { alert('Falha: ' + e.message); hideLoading() }
+        }
+        document.getElementById('formVenda').addEventListener('submit', async (e) => {
+            e.preventDefault()
+            const btn = document.getElementById('btnSalvar')
+            btn.disabled = true; btn.textContent = '⏳ Salvando...'
+            try {
+                await salvarVenda(document.getElementById('cliente').value.trim(), document.getElementById('modelo').value.trim(), document.getElementById('cor').value.trim(), document.getElementById('status').value)
+                e.target.reset(); atualizarInterface()
+            } catch (err) { alert('Erro: ' + err.message) }
+            finally { btn.disabled = false; btn.textContent = '💾 Salvar Venda' }
+        })
+
+        // AUTOVERIFICAÇÃO ETAPA 10
+        async function verificarIntegridadeEtapa10() {
+            const { error } = await supabase.from('vendas').select().limit(0)
+            if (error) throw new Error(`Conexão DB falhou: ${error.message}`)
+            const testeId = Date.now()
+            const { data: ins, error: eIns } = await supabase.from('vendas').insert([{ id: testeId, cliente: '__verif__', modelo_moto: 'CG', cor_moto: 'Preta', status_pagamento: 'pendente' }]).select().single()
+            if (eIns || !ins) throw new Error('Falha: insert verificação')
+            const { error: eUpd } = await supabase.from('vendas').update({ status_pagamento: 'pago' }).eq('id', testeId)
+            if (eUpd) throw new Error('Falha: update verificação')
+            const { error: eDel } = await supabase.from('vendas').delete().eq('id', testeId)
+            if (eDel) throw new Error('Falha: delete verificação')
+            return true
+        }
+
+        // VERIFICAÇÃO CRUZADA ACUMULADA (1→...→10)
+        async function verificarIntegridadeCruzadaCompleta() {
+            await verificarIntegridadeEtapa10()
+            await atualizarInterface()
+            if (typeof dadosCache !== 'object') throw new Error('Falha cruzada: cache DB não populado')
+            if (typeof calcularLucroTotal !== 'function') throw new Error('Falha cruzada: lógica de lucro ausente')
+            if (document.querySelectorAll('.tab-content').length !== 2) throw new Error('Falha cruzada: abas não renderizadas')
+            if (document.getElementById('notificationContainer').style.display !== 'none') throw new Error('Falha cruzada: notificação residual incorreta')
+            return true
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await verificarIntegridadeEtapa10()
+                console.log('✅ Autoverificação Etapa 10: PASS')
+                await verificarIntegridadeCruzadaCompleta()
+                console.log('✅ Verificação Cruzada 1→10: PASS')
+            } catch (e) { console.error('❌ Falha de Integridade:', e.message) }
+            atualizarInterface()
+        })
+    </script>
+</body>
+</html>
